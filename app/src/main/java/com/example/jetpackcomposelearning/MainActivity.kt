@@ -20,6 +20,9 @@ import com.example.jetpackcomposelearning.ui.theme.JetpackComposeLearningTheme
 
 private const val TAG = "MainActivity"
 
+// Data class to see how objects look in the debugger
+data class CharAnalysis(val character: Char, val code: Int, val isVowel: Boolean)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,38 +41,44 @@ class MainActivity : ComponentActivity() {
 
         Log.d(TAG, "onCreate: Activity started")
         
-        // Try changing this input to "error" to see how the debugger handles exceptions!
         performCalculations("Hello World")
     }
 
     private fun performCalculations(input: String) {
         Log.d(TAG, "Starting calculations for: $input")
-        var accumulator = 0
         
-        // 1. Breakpoint here: Observe the loop start
-        for (char in input) {
+        val analysisList = mutableListOf<CharAnalysis>()
+        var accumulator = 0
+        val vowels = setOf('a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U')
+
+        for ((index, char) in input.withIndex()) {
             val charCode = char.code
+            val isVowel = char in vowels
+            
+            // 1. Create an object: Good for seeing nested properties in debugger
+            val info = CharAnalysis(char, charCode, isVowel)
+            analysisList.add(info)
+            
             accumulator += charCode
+            if (isVowel) accumulator += 50
             
-            // 2. Conditional Breakpoint: Right-click a breakpoint here 
-            // and set condition: char == 'e'
-            if (char == 'e') {
-                Log.i(TAG, "Found the letter 'e', adding bonus!")
-                accumulator += 100
-            }
+            // --- DEBUGGER EXERCISE: WATCHES ---
+            // Set a breakpoint on the log line below. 
+            // In the "Variables" tab, click the "+" (Add Watch) and try these expressions:
+            // 1. accumulator / (index + 1)          <-- Calculate running average
+            // 2. analysisList.size                  <-- See the list grow
+            // 3. input.take(index + 1).uppercase()  <-- Transform current substring
+            // 4. info.isVowel                       <-- Inspect object property
             
-            // 3. Watch: Keep an eye on 'accumulator' in the "Variables" tab
-            Log.v(TAG, "Char: $char, Code: $charCode, Accumulator: $accumulator")
+            Log.v(TAG, "Index: $index, Char: $char, Current Total: $accumulator")
         }
 
-        // 4. Exception Point: Set a breakpoint here and run with input "error"
         if (input == "error") {
-            Log.e(TAG, "Simulation of a crash!")
             throw IllegalStateException("Testing Debugger with Exceptions")
         }
 
         val finalResult = (accumulator * 1.5).toInt()
-        Log.i(TAG, "Final Result calculated: $finalResult")
+        Log.i(TAG, "Final Result: $finalResult")
     }
 }
 
