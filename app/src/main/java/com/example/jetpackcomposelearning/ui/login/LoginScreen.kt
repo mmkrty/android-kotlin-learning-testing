@@ -20,7 +20,8 @@ fun LoginScreen(viewModel: LoginViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
+            // Increased horizontal padding (from 16dp to 64dp) to avoid system overlays like the keyboard toolbar
+            .padding(horizontal = 64.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -33,7 +34,8 @@ fun LoginScreen(viewModel: LoginViewModel) {
             onValueChange = { username = it },
             label = { Text("Username") },
             modifier = Modifier.fillMaxWidth(),
-            enabled = !isLoading
+            enabled = !isLoading,
+            singleLine = true
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -43,7 +45,8 @@ fun LoginScreen(viewModel: LoginViewModel) {
             onValueChange = { password = it },
             label = { Text("Password") },
             modifier = Modifier.fillMaxWidth(),
-            enabled = !isLoading
+            enabled = !isLoading,
+            singleLine = true
         )
 
         Spacer(modifier = Modifier.height(16.dp))
