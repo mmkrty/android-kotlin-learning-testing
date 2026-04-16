@@ -8,32 +8,34 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * ViewModel for the Login screen.
- * It uses [viewModelScope] to manage the lifecycle of the login coroutine.
+ * Represents the different states of the Login UI.
  */
+sealed class LoginUiState {
+    object Idle : LoginUiState()
+    object Loading : LoginUiState()
+    data class Success(val username: String) : LoginUiState()
+    data class Error(val message: String) : LoginUiState()
+}
+
 class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
 
-    private val _loginStatus = MutableStateFlow<String>("Please Login")
-    val loginStatus = _loginStatus.asStateFlow()
-
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading = _isLoading.asStateFlow()
+    private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Idle)
+    val uiState = _uiState.asStateFlow()
 
     fun onLoginClicked(user: String, pass: String) {
-        // Start loading
-        _isLoading.value = true
-        _loginStatus.value = "Authenticating..."
+        _uiState.value = LoginUiState.Loading
 
-        // Launch a coroutine in the scope of the ViewModel
-        // If the ViewModel is destroyed, this coroutine is automatically cancelled.
         viewModelScope.launch {
             val result = repository.login(user, pass)
             
-            _isLoading.value = false
-            _loginStatus.value = result.fold(
-                onSuccess = { "Success! Logged in as $user" },
-                onFailure = { "Error: ${it.message ?: "Unknown error"}" }
+            _uiState.value = result.fold(
+                onSuccess = { LoginUiState.Success(user) },
+                onFailure = { LoginUiState.Error(it.message ?: "Unknown error") }
             )
         }
+    }
+
+    fun logout() {
+        _uiState.value = LoginUiState.Idle
     }
 }
